@@ -1,0 +1,742 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  :root {
+    --purple: #3C3489;
+    --purple-mid: #5D54C4;
+    --purple-lt: #EEEDFE;
+    --teal: #0F6E56;
+    --teal-mid: #1D9E75;
+    --teal-lt: #E1F5EE;
+    --amber: #D97706;
+    --amber-lt: #FEF3C7;
+    --red: #DC2626;
+    --red-lt: #FEE2E2;
+    --gray-dark: #1E1B4B;
+    --gray-mid: #6B7280;
+    --gray-lt: #F3F4F6;
+    --white: #FFFFFF;
+    --border: #E5E7EB;
+    --shadow: 0 2px 8px rgba(60,52,137,0.10);
+    --shadow-md: 0 4px 20px rgba(60,52,137,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gray-lt); color: var(--gray-dark); min-height: 100vh; }
+
+  /* NAV */
+  .nav { background: var(--purple); color: white; padding: 0 20px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-md); }
+  .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+  .nav-brand span { background: var(--teal-mid); color: white; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { background: none; border: none; color: rgba(255,255,255,0.65); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .2s; }
+  .nav-tab:hover { background: rgba(255,255,255,0.12); color: white; }
+  .nav-tab.active { background: rgba(255,255,255,0.18); color: white; }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--teal-mid); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+  /* LAYOUT */
+  .app { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+  .two-col { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: white; border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+  .profile-card { text-align: center; }
+  .profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--purple-mid)); color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; margin: 0 auto 10px; }
+  .profile-name { font-weight: 700; font-size: 15px; color: var(--gray-dark); }
+  .profile-meta { font-size: 12px; color: var(--gray-mid); margin-top: 3px; }
+  .profile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
+  .tag { background: var(--purple-lt); color: var(--purple); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .tag.teal { background: var(--teal-lt); color: var(--teal); }
+
+  .sidebar-section-title { font-size: 12px; font-weight: 700; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 13px; color: var(--gray-mid); }
+  .stat-val { font-size: 14px; font-weight: 700; color: var(--purple); }
+
+  .menu-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--gray-mid); transition: all .15s; }
+  .menu-item:hover { background: var(--gray-lt); color: var(--gray-dark); }
+  .menu-item.active { background: var(--purple-lt); color: var(--purple); font-weight: 600; }
+  .menu-icon { width: 18px; text-align: center; }
+
+  /* MAIN FEED */
+  .main { display: flex; flex-direction: column; gap: 16px; }
+
+  /* SEARCH BAR */
+  .search-bar { background: white; border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: center; }
+  .search-input { flex: 1; border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 14px; outline: none; transition: border .2s; }
+  .search-input:focus { border-color: var(--purple-mid); }
+  .search-btn { background: var(--purple); color: white; border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
+  .search-btn:hover { background: var(--purple-mid); }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { border: 1.5px solid var(--border); background: white; color: var(--gray-mid); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .chip:hover, .chip.active { border-color: var(--purple); background: var(--purple-lt); color: var(--purple); }
+
+  /* FEED TABS */
+  .feed-tabs { display: flex; gap: 4px; background: white; border-radius: 10px; padding: 4px; box-shadow: var(--shadow); width: fit-content; }
+  .feed-tab { padding: 6px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--gray-mid); transition: all .2s; border: none; background: none; }
+  .feed-tab.active { background: var(--purple); color: white; }
+
+  /* OPPORTUNITY CARDS */
+  .opp-card { background: white; border-radius: 14px; padding: 18px; box-shadow: var(--shadow); cursor: pointer; transition: all .2s; border: 2px solid transparent; position: relative; overflow: hidden; }
+  .opp-card:hover { box-shadow: var(--shadow-md); border-color: var(--purple-lt); transform: translateY(-1px); }
+  .opp-card.saved { border-color: var(--amber); }
+  .opp-card.registered { border-color: var(--teal-mid); }
+
+  .opp-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .opp-org { display: flex; align-items: center; gap: 10px; }
+  .org-logo { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: white; flex-shrink: 0; }
+  .opp-org-info { }
+  .opp-org-name { font-size: 12px; color: var(--gray-mid); font-weight: 500; }
+  .opp-title { font-size: 15px; font-weight: 700; color: var(--gray-dark); margin-top: 2px; }
+  .opp-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { background: none; border: 1.5px solid var(--border); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; font-size: 14px; }
+  .icon-btn:hover { border-color: var(--purple); background: var(--purple-lt); }
+  .icon-btn.active { border-color: var(--amber); background: var(--amber-lt); }
+
+  .opp-desc { font-size: 13px; color: var(--gray-mid); line-height: 1.55; margin: 10px 0 12px; }
+  .opp-meta { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gray-mid); }
+  .meta-item strong { color: var(--gray-dark); }
+
+  .opp-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .opp-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opp-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .opp-tag.purple { background: var(--purple-lt); color: var(--purple); }
+  .opp-tag.teal { background: var(--teal-lt); color: var(--teal); }
+  .opp-tag.amber { background: var(--amber-lt); color: var(--amber); }
+  .opp-tag.red { background: var(--red-lt); color: var(--red); }
+
+  .register-btn { background: var(--purple); color: white; border: none; border-radius: 8px; padding: 7px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
+  .register-btn:hover { background: var(--purple-mid); }
+  .register-btn.registered { background: var(--teal); cursor: default; }
+
+  /* DEADLINE BAR */
+  .deadline-bar { height: 4px; border-radius: 2px; background: var(--border); margin-top: 10px; overflow: hidden; }
+  .deadline-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--teal-mid), var(--purple-mid)); transition: width .5s; }
+
+  /* MATCH SCORE */
+  .match-badge { position: absolute; top: 14px; right: 14px; background: linear-gradient(135deg, var(--purple), var(--purple-mid)); color: white; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+
+  /* ORG DASHBOARD (hidden by default) */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(30,27,75,0.45); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 18px; padding: 28px; max-width: 520px; width: 90%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(30,27,75,0.25); }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+  .modal-title { font-size: 18px; font-weight: 800; color: var(--gray-dark); }
+  .close-btn { background: var(--gray-lt); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .modal-section { margin-bottom: 16px; }
+  .modal-section-title { font-size: 11px; font-weight: 700; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .modal-body { font-size: 13px; color: var(--gray-mid); line-height: 1.6; }
+  .modal-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-info-item { background: var(--gray-lt); border-radius: 8px; padding: 10px 12px; }
+  .modal-info-label { font-size: 11px; color: var(--gray-mid); font-weight: 600; }
+  .modal-info-val { font-size: 13px; font-weight: 700; color: var(--gray-dark); margin-top: 2px; }
+  .modal-register-btn { width: 100%; background: var(--purple); color: white; border: none; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: background .2s; }
+  .modal-register-btn:hover { background: var(--purple-mid); }
+  .modal-register-btn.registered { background: var(--teal); cursor: default; }
+
+  /* ORG PUBLISH FORM */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--gray-dark); margin-bottom: 5px; display: block; }
+  .form-input, .form-select, .form-textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 13px; outline: none; transition: border .2s; background: white; font-family: inherit; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--purple-mid); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .publish-btn { background: var(--teal); color: white; border: none; border-radius: 10px; padding: 11px 24px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s; }
+  .publish-btn:hover { background: var(--teal-mid); }
+
+  /* ANALYTICS */
+  .analytics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .analytics-card { background: white; border-radius: 12px; padding: 16px; box-shadow: var(--shadow); text-align: center; }
+  .analytics-num { font-size: 28px; font-weight: 800; color: var(--purple); }
+  .analytics-label { font-size: 12px; color: var(--gray-mid); margin-top: 4px; }
+  .analytics-change { font-size: 11px; font-weight: 700; color: var(--teal); margin-top: 4px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--gray-dark); color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 300; transform: translateY(80px); opacity: 0; transition: all .3s; box-shadow: var(--shadow-md); }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--gray-mid); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--gray-dark); }
+  .empty-sub { font-size: 13px; margin-top: 4px; }
+
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .section-title { font-size: 16px; font-weight: 800; color: var(--gray-dark); }
+  .see-all { font-size: 12px; font-weight: 600; color: var(--purple); cursor: pointer; }
+
+  .notification-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; position: absolute; top: 6px; right: 6px; }
+
+  @media(max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .analytics-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .modal-info-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">🎯 OpDiscover <span>BETA</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('student')">Student</button>
+    <button class="nav-tab" onclick="switchView('org')">Organization</button>
+  </div>
+  <div class="nav-right">
+    <div class="avatar" title="Arjun — 1st Year CSE">A</div>
+  </div>
+</nav>
+
+<!-- ═══════════════ STUDENT VIEW ═══════════════ -->
+<div id="view-student" class="view active">
+  <div class="app">
+    <div class="two-col">
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="card profile-card">
+          <div class="profile-avatar">A</div>
+          <div class="profile-name">Arjun Mehta</div>
+          <div class="profile-meta">1st Year · CSE · IIT Roorkee</div>
+          <div class="profile-tags">
+            <span class="tag">Tech</span>
+            <span class="tag">Research</span>
+            <span class="tag teal">Hackathons</span>
+            <span class="tag teal">Startups</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sidebar-section-title">My Activity</div>
+          <div class="stat-row"><span class="stat-label">Registered</span><span class="stat-val" id="registered-count">0</span></div>
+          <div class="stat-row"><span class="stat-label">Saved</span><span class="stat-val" id="saved-count">0</span></div>
+          <div class="stat-row"><span class="stat-label">Viewed</span><span class="stat-val" id="viewed-count">3</span></div>
+          <div class="stat-row"><span class="stat-label">Match Rate</span><span class="stat-val">87%</span></div>
+        </div>
+
+        <div class="card">
+          <div class="sidebar-section-title">Navigation</div>
+          <div class="menu-item active" onclick="setMenu(this,'For You')"><span class="menu-icon">✨</span>For You</div>
+          <div class="menu-item" onclick="setMenu(this,'Trending')"><span class="menu-icon">🔥</span>Trending</div>
+          <div class="menu-item" onclick="setMenu(this,'My Saved')" id="menu-saved"><span class="menu-icon">🔖</span>Saved <span id="saved-badge" style="display:none;background:var(--amber);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto;">0</span></div>
+          <div class="menu-item" onclick="setMenu(this,'Registered')" id="menu-registered"><span class="menu-icon">✅</span>Registered <span id="reg-badge" style="display:none;background:var(--teal);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto;">0</span></div>
+        </div>
+
+        <div class="card">
+          <div class="sidebar-section-title">Upcoming Deadlines</div>
+          <div id="deadline-list">
+            <div style="font-size:12px;color:var(--gray-mid);text-align:center;padding:10px 0;">Register for opportunities to track deadlines</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN FEED -->
+      <div class="main">
+        <!-- SEARCH -->
+        <div class="search-bar">
+          <input class="search-input" placeholder="Search opportunities, clubs, events..." id="search-input" oninput="filterOpps()"/>
+          <button class="search-btn" onclick="filterOpps()">Search</button>
+          <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+          </div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:10px 16px;box-shadow:var(--shadow);">
+          <div class="filter-chips" id="filter-chips">
+            <span class="chip active" onclick="toggleFilter(this,'All')">All</span>
+            <span class="chip" onclick="toggleFilter(this,'Technical')">⚙️ Technical</span>
+            <span class="chip" onclick="toggleFilter(this,'Cultural')">🎨 Cultural</span>
+            <span class="chip" onclick="toggleFilter(this,'Research')">🔬 Research</span>
+            <span class="chip" onclick="toggleFilter(this,'Internship')">💼 Internship</span>
+            <span class="chip" onclick="toggleFilter(this,'Competition')">🏆 Competition</span>
+            <span class="chip" onclick="toggleFilter(this,'Workshop')">📚 Workshop</span>
+          </div>
+        </div>
+
+        <!-- SECTION HEADER -->
+        <div class="section-header">
+          <div class="section-title" id="feed-section-title">✨ For You</div>
+          <div style="display:flex;gap:8px;">
+            <div class="feed-tab active" onclick="setFeedTab(this,'foryou')">For You</div>
+            <div class="feed-tab" onclick="setFeedTab(this,'trending')">Trending</div>
+            <div class="feed-tab" onclick="setFeedTab(this,'saved')">Saved</div>
+            <div class="feed-tab" onclick="setFeedTab(this,'registered')">Registered</div>
+          </div>
+        </div>
+
+        <!-- OPPORTUNITY CARDS -->
+        <div id="opp-feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ORG VIEW ═══════════════ -->
+<div id="view-org" class="view">
+  <div class="app">
+    <div class="two-col">
+      <div class="sidebar">
+        <div class="card profile-card">
+          <div class="profile-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-mid));">R</div>
+          <div class="profile-name">Robotics Society</div>
+          <div class="profile-meta">IIT Roorkee · Verified Org</div>
+          <div class="profile-tags">
+            <span class="tag teal">Technical</span>
+            <span class="tag teal">Verified ✓</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sidebar-section-title">Quick Stats</div>
+          <div class="stat-row"><span class="stat-label">Active Listings</span><span class="stat-val">2</span></div>
+          <div class="stat-row"><span class="stat-label">Total Views</span><span class="stat-val">1,240</span></div>
+          <div class="stat-row"><span class="stat-label">Registrations</span><span class="stat-val">87</span></div>
+          <div class="stat-row"><span class="stat-label">Conversion Rate</span><span class="stat-val">7.0%</span></div>
+        </div>
+        <div class="card">
+          <div class="sidebar-section-title">Navigation</div>
+          <div class="menu-item active" onclick="setOrgTab('publish')"><span class="menu-icon">📝</span>Publish Opportunity</div>
+          <div class="menu-item" onclick="setOrgTab('analytics')"><span class="menu-icon">📊</span>Analytics</div>
+          <div class="menu-item" onclick="setOrgTab('applicants')"><span class="menu-icon">👥</span>Applicants</div>
+        </div>
+      </div>
+
+      <div class="main">
+        <!-- PUBLISH TAB -->
+        <div id="org-publish" class="card">
+          <div class="section-header">
+            <div class="section-title">📝 Publish New Opportunity</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Opportunity Title *</label>
+            <input class="form-input" id="pub-title" placeholder="e.g. Annual Robotics Recruitment 2026"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="pub-cat">
+                <option>Technical</option>
+                <option>Cultural</option>
+                <option>Research</option>
+                <option>Internship</option>
+                <option>Competition</option>
+                <option>Workshop</option>
+                <option>Fellowship</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Commitment</label>
+              <select class="form-select" id="pub-commit">
+                <option>Low (1-2 hrs/week)</option>
+                <option>Medium (3-5 hrs/week)</option>
+                <option>High (6+ hrs/week)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description *</label>
+            <textarea class="form-textarea" id="pub-desc" placeholder="Describe the opportunity, what participants will gain, and what you're looking for..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Application Deadline *</label>
+              <input class="form-input" type="date" id="pub-deadline"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Seats Available</label>
+              <input class="form-input" type="number" id="pub-seats" placeholder="e.g. 20"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Audience</label>
+            <div class="filter-chips" style="margin-top:4px;">
+              <span class="chip active" onclick="toggleFilter(this,'All Years')">All Years</span>
+              <span class="chip" onclick="toggleFilter(this,'1st Year')">1st Year</span>
+              <span class="chip" onclick="toggleFilter(this,'2nd Year')">2nd Year</span>
+              <span class="chip" onclick="toggleFilter(this,'3rd Year+')">3rd Year+</span>
+            </div>
+          </div>
+          <button class="publish-btn" onclick="publishOpp()">🚀 Publish Opportunity</button>
+        </div>
+
+        <!-- ANALYTICS TAB -->
+        <div id="org-analytics" style="display:none;">
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="analytics-num">1,240</div>
+              <div class="analytics-label">Total Reach</div>
+              <div class="analytics-change">↑ 18% this week</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-num">87</div>
+              <div class="analytics-label">Registrations</div>
+              <div class="analytics-change">↑ 24% vs last</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-num">7.0%</div>
+              <div class="analytics-label">Conversion Rate</div>
+              <div class="analytics-change">↑ 2.1pp</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title" style="margin-bottom:16px;">Audience Breakdown</div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>1st Year</span><span style="font-weight:700;color:var(--purple);">42%</span></div><div class="progress-bar"><div class="progress-fill" style="width:42%;background:var(--purple-mid);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>2nd Year</span><span style="font-weight:700;color:var(--purple);">31%</span></div><div class="progress-bar"><div class="progress-fill" style="width:31%;background:var(--purple-mid);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>3rd Year</span><span style="font-weight:700;color:var(--purple);">18%</span></div><div class="progress-bar"><div class="progress-fill" style="width:18%;background:var(--purple-mid);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>PG Students</span><span style="font-weight:700;color:var(--purple);">9%</span></div><div class="progress-bar"><div class="progress-fill" style="width:9%;background:var(--purple-mid);"></div></div></div>
+            </div>
+            <div style="margin-top:18px;">
+              <div class="section-title" style="margin-bottom:12px;font-size:14px;">Top Interests Engaging</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="tag">Robotics</span><span class="tag">AI/ML</span><span class="tag teal">Hardware</span><span class="tag teal">Embedded</span><span class="tag">Competitive Coding</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APPLICANTS TAB -->
+        <div id="org-applicants" style="display:none;">
+          <div class="card">
+            <div class="section-title" style="margin-bottom:16px;">👥 Applicants — Robotics Recruitment 2026</div>
+            <div id="applicant-list">
+              <div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No applicants yet</div><div class="empty-sub">Register the opportunity to start receiving applications</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="close-btn" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div id="modal-body-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const opps = [
+  {
+    id: 1, title: "Annual Robotics Recruitment 2026", org: "Robotics Society",
+    orgColor: "#3C3489", orgLetter: "R",
+    category: "Technical", match: 95,
+    desc: "Join IIT Roorkee's premier robotics team. Work on autonomous systems, embedded hardware, and compete at national-level robotics challenges. Open to all years.",
+    deadline: "2026-07-05", seats: 15, remaining: 8,
+    commitment: "High (6+ hrs/week)", format: "Offline",
+    tags: ["Technical", "Robotics", "Team"],
+    trending: true, foryou: true,
+  },
+  {
+    id: 2, title: "Summer Research Internship — AI Lab", org: "IIT-R AI Research Lab",
+    orgColor: "#0F6E56", orgLetter: "AI",
+    category: "Research", match: 91,
+    desc: "Work alongside faculty on cutting-edge ML research. Projects in NLP, Computer Vision, and Reinforcement Learning. Stipend provided. Apply with your academic transcript.",
+    deadline: "2026-06-25", seats: 6, remaining: 2,
+    commitment: "High (6+ hrs/week)", format: "Hybrid",
+    tags: ["Research", "AI/ML", "Stipend"],
+    trending: false, foryou: true,
+  },
+  {
+    id: 3, title: "Hackathon IITR 2026 — Smart Campus", org: "IEEE Student Branch",
+    orgColor: "#D97706", orgLetter: "IE",
+    category: "Competition", match: 88,
+    desc: "36-hour hackathon to build solutions for smart campus problems. Prizes worth ₹2 Lakhs. Team size 2-4. Open to all branches and years. Register with your team.",
+    deadline: "2026-07-10", seats: 200, remaining: 130,
+    commitment: "Low (1-2 hrs/week)", format: "Offline",
+    tags: ["Competition", "Hackathon", "₹2L Prize"],
+    trending: true, foryou: true,
+  },
+  {
+    id: 4, title: "Entrepreneurship Bootcamp — E-Cell", org: "Entrepreneurship Cell",
+    orgColor: "#DC2626", orgLetter: "E",
+    category: "Workshop", match: 75,
+    desc: "5-day intensive bootcamp on startup fundamentals: ideation, validation, pitching, and fundraising. Mentors from top startups and VCs. Limited seats — apply early.",
+    deadline: "2026-07-15", seats: 50, remaining: 22,
+    commitment: "Medium (3-5 hrs/week)", format: "Offline",
+    tags: ["Workshop", "Startups", "Bootcamp"],
+    trending: true, foryou: false,
+  },
+  {
+    id: 5, title: "Photography Club — Freshers Induction", org: "Photography Club",
+    orgColor: "#7C3AED", orgLetter: "PC",
+    category: "Cultural", match: 62,
+    desc: "Love clicking photos? Join IITR's photography club. Learn photo editing, participate in campus shoots, and exhibit your work at annual cultural fest Thomso.",
+    deadline: "2026-07-20", seats: 25, remaining: 19,
+    commitment: "Low (1-2 hrs/week)", format: "Offline",
+    tags: ["Cultural", "Photography", "Creative"],
+    trending: false, foryou: false,
+  },
+  {
+    id: 6, title: "Google Summer of Code Mentorship", org: "SDSLabs",
+    orgColor: "#065F46", orgLetter: "SD",
+    category: "Technical", match: 84,
+    desc: "SDSLabs is conducting a 3-week mentorship program to help you prepare for GSoC. Weekly sessions, code reviews, and mock interviews with past GSoC participants.",
+    deadline: "2026-06-30", seats: 30, remaining: 11,
+    commitment: "Medium (3-5 hrs/week)", format: "Online",
+    tags: ["Technical", "GSoC", "Open Source"],
+    trending: true, foryou: true,
+  },
+];
+
+let savedIds = new Set();
+let registeredIds = new Set();
+let currentFilter = 'All';
+let currentTab = 'foryou';
+let currentSearch = '';
+let publishedOpps = [];
+
+// ─── RENDER FEED ─────────────────────────────────────────────────────────────
+function renderFeed() {
+  const container = document.getElementById('opp-feed');
+  let filtered = opps.concat(publishedOpps);
+
+  if (currentTab === 'saved') filtered = filtered.filter(o => savedIds.has(o.id));
+  else if (currentTab === 'registered') filtered = filtered.filter(o => registeredIds.has(o.id));
+  else if (currentTab === 'trending') filtered = filtered.filter(o => o.trending);
+  else filtered = filtered.filter(o => o.foryou || o.match >= 75);
+
+  if (currentFilter !== 'All') filtered = filtered.filter(o => o.category === currentFilter || o.tags.includes(currentFilter));
+  if (currentSearch) filtered = filtered.filter(o =>
+    o.title.toLowerCase().includes(currentSearch) ||
+    o.org.toLowerCase().includes(currentSearch) ||
+    o.tags.some(t => t.toLowerCase().includes(currentSearch))
+  );
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No opportunities found</div><div class="empty-sub">Try adjusting your filters or search query</div></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(o => {
+    const isSaved = savedIds.has(o.id);
+    const isReg = registeredIds.has(o.id);
+    const daysLeft = Math.max(0, Math.ceil((new Date(o.deadline) - new Date()) / 86400000));
+    const urgency = daysLeft < 5 ? 'red' : daysLeft < 10 ? 'amber' : 'teal';
+    const deadlinePct = Math.max(10, Math.min(90, (daysLeft / 30) * 100));
+    const tagColors = {Technical:'purple', Cultural:'amber', Research:'teal', Competition:'red', Workshop:'purple', Internship:'teal', Fellowship:'teal'};
+    const catColor = tagColors[o.category] || 'purple';
+
+    return `
+    <div class="opp-card ${isSaved?'saved':''} ${isReg?'registered':''}" style="margin-bottom:14px;" onclick="openModal(${o.id})">
+      ${o.match >= 85 ? `<div class="match-badge">⚡ ${o.match}% match</div>` : ''}
+      <div class="opp-header">
+        <div class="opp-org">
+          <div class="org-logo" style="background:${o.orgColor}">${o.orgLetter}</div>
+          <div class="opp-org-info">
+            <div class="opp-org-name">${o.org}</div>
+            <div class="opp-title">${o.title}</div>
+          </div>
+        </div>
+        <div class="opp-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn ${isSaved?'active':''}" title="${isSaved?'Unsave':'Save'}" onclick="toggleSave(${o.id},this)">🔖</button>
+        </div>
+      </div>
+      <div class="opp-desc">${o.desc.slice(0,140)}...</div>
+      <div class="opp-meta">
+        <span class="meta-item">📅 <strong>${daysLeft}d left</strong></span>
+        <span class="meta-item">💺 <strong>${o.remaining}</strong> seats</span>
+        <span class="meta-item">⏱ ${o.commitment.split('(')[0]}</span>
+        <span class="meta-item">${o.format === 'Online' ? '🌐' : o.format === 'Hybrid' ? '🔄' : '📍'} ${o.format}</span>
+      </div>
+      <div class="deadline-bar" style="margin-top:10px;"><div class="deadline-fill" style="width:${deadlinePct}%"></div></div>
+      <div class="opp-footer">
+        <div class="opp-tags">
+          <span class="opp-tag ${catColor}">${o.category}</span>
+          ${o.tags.slice(1).map(t => `<span class="opp-tag ${catColor}">${t}</span>`).join('')}
+          ${o.trending ? '<span class="opp-tag amber">🔥 Trending</span>' : ''}
+        </div>
+        <button class="register-btn ${isReg?'registered':''}" onclick="event.stopPropagation();register(${o.id},this)">${isReg ? '✅ Registered' : 'Register →'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function toggleSave(id, btn) {
+  if (savedIds.has(id)) { savedIds.delete(id); showToast('Removed from saved'); }
+  else { savedIds.add(id); showToast('🔖 Saved!'); }
+  updateCounts(); renderFeed();
+}
+
+function register(id, btn) {
+  if (registeredIds.has(id)) return;
+  registeredIds.add(id);
+  showToast('✅ Registered successfully!');
+  updateCounts();
+  renderFeed();
+  renderDeadlines();
+  // Also add to modal if open
+  const mBtn = document.getElementById('modal-reg-btn');
+  if (mBtn) { mBtn.textContent = '✅ Registered'; mBtn.classList.add('registered'); }
+}
+
+function updateCounts() {
+  document.getElementById('registered-count').textContent = registeredIds.size;
+  document.getElementById('saved-count').textContent = savedIds.size;
+  const sb = document.getElementById('saved-badge');
+  const rb = document.getElementById('reg-badge');
+  if (savedIds.size > 0) { sb.style.display='inline'; sb.textContent=savedIds.size; } else sb.style.display='none';
+  if (registeredIds.size > 0) { rb.style.display='inline'; rb.textContent=registeredIds.size; } else rb.style.display='none';
+}
+
+function renderDeadlines() {
+  const dl = document.getElementById('deadline-list');
+  const regOpps = opps.filter(o => registeredIds.has(o.id));
+  if (regOpps.length === 0) {
+    dl.innerHTML = '<div style="font-size:12px;color:var(--gray-mid);text-align:center;padding:10px 0;">Register for opportunities to track deadlines</div>';
+    return;
+  }
+  dl.innerHTML = regOpps.sort((a,b) => new Date(a.deadline)-new Date(b.deadline)).map(o => {
+    const d = Math.max(0, Math.ceil((new Date(o.deadline)-new Date())/86400000));
+    const color = d < 5 ? 'var(--red)' : d < 10 ? 'var(--amber)' : 'var(--teal)';
+    return `<div class="stat-row"><span class="stat-label" style="font-size:12px;">${o.title.slice(0,22)}...</span><span style="font-size:12px;font-weight:700;color:${color}">${d}d</span></div>`;
+  }).join('');
+}
+
+// ─── FILTERS ─────────────────────────────────────────────────────────────────
+function toggleFilter(el, val) {
+  document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = val;
+  renderFeed();
+}
+
+function filterOpps() {
+  currentSearch = document.getElementById('search-input').value.toLowerCase();
+  renderFeed();
+}
+
+function setFeedTab(el, tab) {
+  document.querySelectorAll('.feed-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = tab;
+  const titles = {foryou:'✨ For You', trending:'🔥 Trending', saved:'🔖 Saved', registered:'✅ Registered'};
+  document.getElementById('feed-section-title').textContent = titles[tab];
+  renderFeed();
+}
+
+function setMenu(el, name) {
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal(id) {
+  const o = opps.concat(publishedOpps).find(x => x.id === id);
+  if (!o) return;
+  const isReg = registeredIds.has(o.id);
+  const daysLeft = Math.max(0, Math.ceil((new Date(o.deadline)-new Date())/86400000));
+  document.getElementById('modal-title').textContent = o.title;
+  document.getElementById('modal-body-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+      <div class="org-logo" style="background:${o.orgColor};width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:13px;">${o.orgLetter}</div>
+      <div><div style="font-size:13px;font-weight:700;color:var(--gray-dark)">${o.org}</div><div style="font-size:12px;color:var(--gray-mid)">IIT Roorkee · Verified ✓</div></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">About this opportunity</div>
+      <div class="modal-body">${o.desc}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Details</div>
+      <div class="modal-info-grid">
+        <div class="modal-info-item"><div class="modal-info-label">Deadline</div><div class="modal-info-val">📅 ${daysLeft} days left</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Seats Remaining</div><div class="modal-info-val">💺 ${o.remaining} / ${o.seats}</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Commitment</div><div class="modal-info-val">⏱ ${o.commitment}</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Format</div><div class="modal-info-val">${o.format === 'Online' ? '🌐' : o.format === 'Hybrid' ? '🔄' : '📍'} ${o.format}</div></div>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Tags</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${o.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button id="modal-reg-btn" class="modal-register-btn ${isReg?'registered':''}" onclick="register(${o.id},this)">${isReg?'✅ Registered':'Register Now →'}</button>
+      <button style="flex:0;background:white;border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;cursor:pointer;font-size:14px;" onclick="toggleSave(${o.id},this)">🔖</button>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) { if (e.target.id === 'modal-overlay') closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ─── VIEWS ───────────────────────────────────────────────────────────────────
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function setOrgTab(tab) {
+  document.getElementById('org-publish').style.display = 'none';
+  document.getElementById('org-analytics').style.display = 'none';
+  document.getElementById('org-applicants').style.display = 'none';
+  document.getElementById('org-' + tab).style.display = 'block';
+  document.querySelectorAll('#view-org .menu-item').forEach(m => m.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ─── PUBLISH ─────────────────────────────────────────────────────────────────
+let nextId = 100;
+function publishOpp() {
+  const title = document.getElementById('pub-title').value.trim();
+  const desc = document.getElementById('pub-desc').value.trim();
+  const deadline = document.getElementById('pub-deadline').value;
+  if (!title || !desc || !deadline) { showToast('⚠️ Please fill in all required fields'); return; }
+  const cat = document.getElementById('pub-cat').value;
+  const commit = document.getElementById('pub-commit').value;
+  const seats = parseInt(document.getElementById('pub-seats').value) || 20;
+  publishedOpps.push({
+    id: nextId++, title, org: 'Robotics Society', orgColor: '#3C3489', orgLetter: 'R',
+    category: cat, match: 78, desc, deadline, seats, remaining: seats,
+    commitment: commit, format: 'Offline', tags: [cat, 'New'], trending: false, foryou: true,
+  });
+  showToast('🚀 Opportunity published! Students can now discover it.');
+  document.getElementById('pub-title').value = '';
+  document.getElementById('pub-desc').value = '';
+  document.getElementById('pub-deadline').value = '';
+  document.getElementById('pub-seats').value = '';
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById('pub-deadline').min = new Date().toISOString().split('T')[0];
+renderFeed();
+</script>
+</body>
+</html>
